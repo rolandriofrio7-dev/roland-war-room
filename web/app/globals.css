@@ -1,0 +1,596 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ─── Design tokens ──────────────────────────────────────────────────────────── */
+:root {
+  --bg:          #0a0e17;
+  --bg-card:     #0d1320;
+  --bg-raised:   #0f1828;
+  --bg-deep:     #070b10;
+  --cyan:        #22d3ee;
+  --cyan-dim:    rgba(34, 211, 238, 0.12);
+  --cyan-glow:   rgba(34, 211, 238, 0.07);
+  --border:      rgba(6, 182, 212, 0.14);
+  --border-mid:  rgba(6, 182, 212, 0.28);
+}
+
+* { box-sizing: border-box; }
+
+/* ─── Base ───────────────────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  /* safe-area support (iPhone notch / home bar) */
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+
+body {
+  background-color: var(--bg);
+  color: #e2e8f0;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh; /* dynamic viewport height — accounts for mobile browser chrome */
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  /* prevent callout/selection highlight on touch for interactive elements */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* touch-friendly minimum tap target helper */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* safe-area bottom padding for fixed/sticky bottom elements */
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
+}
+
+/* mobile header offset — accounts for fixed mobile header + notch safe-area */
+@media (max-width: 1023px) {
+  .mobile-content-offset {
+    padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* ─── Responsive page padding ────────────────────────────────────────────────── */
+/* Use .page-pad instead of p-8 for pages that need mobile-friendly padding */
+.page-pad {
+  @apply p-4 sm:p-6 md:p-8;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(14,58,74,0.8); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(34,211,238,0.25); }
+
+/* ─── Card system ────────────────────────────────────────────────────────────── */
+.card {
+  @apply bg-[#0d1320] border border-cyan-900/30 rounded-xl p-5;
+}
+
+.card-sm {
+  @apply bg-[#0d1320] border border-cyan-900/30 rounded-lg p-4;
+}
+
+/* Elevated module — used for Jarvis, top-level dashboard sections */
+.panel {
+  @apply bg-[#040b16] border border-cyan-900/30 rounded-2xl overflow-hidden;
+}
+
+/* Data-dense raised surface */
+.panel-raised {
+  @apply bg-[#0f1828] border border-cyan-900/20 rounded-xl;
+}
+
+/* ─── Card label (mono micro-label above sections) ───────────────────────────── */
+.card-label {
+  @apply text-[10px] font-mono text-cyan-500/60 uppercase tracking-[0.2em] mb-3 block;
+}
+
+/* ─── Page header ─────────────────────────────────────────────────────────────── */
+.page-header {
+  @apply flex items-start justify-between flex-wrap gap-3;
+}
+
+.page-title {
+  @apply text-2xl font-bold text-white tracking-tight;
+}
+
+.page-subtitle {
+  @apply text-xs text-slate-600 font-mono mt-0.5;
+}
+
+/* ─── Section divider ─────────────────────────────────────────────────────────── */
+.section-divider {
+  @apply border-t border-slate-800/60 pt-8;
+}
+
+/* ─── Status bar (horizontal module-level status rows) ───────────────────────── */
+.status-bar {
+  @apply flex items-center gap-4 flex-wrap;
+}
+
+.status-item {
+  @apply flex items-center gap-1.5 text-[11px] font-mono;
+}
+
+/* ─── Badge variants ─────────────────────────────────────────────────────────── */
+.badge {
+  @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium;
+}
+
+.badge-active  { @apply badge bg-green-500/10   text-green-400  border border-green-500/20; }
+.badge-waiting { @apply badge bg-yellow-500/10  text-yellow-400 border border-yellow-500/20; }
+.badge-stalled { @apply badge bg-orange-500/10  text-orange-400 border border-orange-500/20; }
+.badge-paused  { @apply badge bg-slate-500/10   text-slate-400  border border-slate-500/20; }
+.badge-hot     { @apply badge bg-cyan-500/10    text-cyan-400   border border-cyan-500/20; }
+.badge-pending { @apply badge bg-slate-500/10   text-slate-300  border border-slate-600/30; }
+.badge-stretch { @apply badge bg-purple-500/10  text-purple-400 border border-purple-500/20; }
+.badge-in-range { @apply badge bg-green-500/10  text-green-400  border border-green-500/20; }
+.badge-intel   { @apply badge bg-blue-500/10    text-blue-400   border border-blue-500/20; }
+
+/* ─── Status dots ────────────────────────────────────────────────────────────── */
+.dot              { @apply w-1.5 h-1.5 rounded-full flex-shrink-0; }
+.dot-active       { @apply dot bg-green-400; }
+.dot-waiting      { @apply dot bg-yellow-400; }
+.dot-stalled      { @apply dot bg-orange-400; }
+.dot-paused       { @apply dot bg-slate-500; }
+.dot-hot          { @apply dot bg-cyan-400 animate-pulse; }
+.dot-online       { @apply dot bg-green-400 animate-pulse; }
+
+/* ─── Glow effects ───────────────────────────────────────────────────────────── */
+.glow-hover {
+  @apply transition-all duration-200;
+}
+.glow-hover:hover {
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.07), 0 0 1px rgba(34,211,238,0.15);
+  border-color: rgba(34, 211, 238, 0.28) !important;
+}
+
+.glow-active {
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.10), 0 0 1px rgba(34,211,238,0.2);
+  border-color: rgba(34, 211, 238, 0.35);
+}
+
+/* Module glow — subtle outer glow on active/important panels */
+.glow-module {
+  box-shadow: 0 0 0 1px rgba(6,182,212,0.08), 0 4px 32px rgba(6,182,212,0.05);
+}
+
+/* ─── Progress bar ───────────────────────────────────────────────────────────── */
+.progress-track { @apply w-full h-1 bg-slate-800/80 rounded-full overflow-hidden; }
+.progress-fill  { @apply h-full rounded-full bg-cyan-500 transition-all duration-500; }
+
+.progress-track-sm { @apply w-full h-0.5 bg-slate-800 rounded-full overflow-hidden; }
+
+/* ─── Table ──────────────────────────────────────────────────────────────────── */
+.war-table { @apply w-full text-sm; }
+.war-table th {
+  @apply text-left text-[10px] font-mono text-slate-600 uppercase tracking-widest
+    pb-3 border-b border-slate-800/60;
+}
+.war-table td {
+  @apply py-3 border-b border-slate-800/40 text-slate-300;
+}
+.war-table tr:last-child td { @apply border-0; }
+.war-table tr:hover td { @apply bg-white/[0.015]; }
+
+/* ─── Checklist ──────────────────────────────────────────────────────────────── */
+.check-item { @apply flex items-start gap-3 py-2; }
+.check-box {
+  @apply w-4 h-4 rounded border border-cyan-700/50 flex-shrink-0 mt-0.5;
+}
+.check-box-done {
+  @apply w-4 h-4 rounded bg-cyan-500/20 border border-cyan-500 flex-shrink-0 mt-0.5
+    flex items-center justify-center;
+}
+
+/* ─── Form inputs ────────────────────────────────────────────────────────────── */
+.form-input {
+  @apply w-full bg-[#0a1018] border border-slate-700/60 text-slate-200 text-sm rounded-lg
+    px-3 py-2 outline-none
+    focus:border-cyan-600/60 focus:ring-1 focus:ring-cyan-600/15 transition-all
+    placeholder:text-slate-600;
+}
+.form-input:disabled { @apply opacity-50 cursor-not-allowed; }
+textarea.form-input  { @apply resize-y min-h-[80px]; }
+select.form-input    { @apply cursor-pointer; }
+
+.form-label {
+  @apply block text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1.5;
+}
+.form-section { @apply space-y-1; }
+
+/* ─── Buttons ────────────────────────────────────────────────────────────────── */
+.btn-primary {
+  @apply px-4 py-2 bg-cyan-500/15 text-cyan-300 border border-cyan-600/40 rounded-lg
+    text-sm font-medium
+    hover:bg-cyan-500/25 hover:border-cyan-500/60 transition-all duration-150;
+}
+
+.btn-ghost {
+  @apply px-4 py-2 text-slate-400 border border-slate-700/50 rounded-lg text-sm font-medium
+    hover:text-slate-200 hover:border-slate-600 transition-all duration-150;
+}
+
+.btn-danger {
+  @apply px-4 py-2 text-red-400 border border-red-900/40 rounded-lg text-sm font-medium
+    hover:bg-red-950/20 hover:border-red-700/50 transition-all duration-150;
+}
+
+.btn-confirm {
+  @apply px-4 py-2 text-yellow-400 border border-yellow-800/50 bg-yellow-500/10 rounded-lg
+    text-sm font-medium hover:bg-yellow-500/20 transition-all duration-150;
+}
+
+.btn-sm { @apply px-2.5 py-1 text-xs; }
+
+/* ─── Chip multi-select ──────────────────────────────────────────────────────── */
+.chip {
+  @apply px-2.5 py-1 rounded-md text-xs border cursor-pointer transition-all select-none;
+}
+.chip-off {
+  @apply chip border-slate-700/50 text-slate-600 hover:border-slate-600 hover:text-slate-400;
+}
+.chip-on {
+  @apply chip border-cyan-600/50 text-cyan-300 bg-cyan-500/10;
+}
+
+/* ─── Command chip (Jarvis / capability buttons) ─────────────────────────────── */
+.cmd-chip {
+  @apply px-2.5 py-1.5 rounded-lg border border-cyan-900/40 bg-cyan-500/5
+    text-[11px] text-cyan-500/80 font-mono cursor-pointer transition-all
+    hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-700/60
+    disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+/* ─── Empty state ────────────────────────────────────────────────────────────── */
+.empty-state {
+  @apply py-10 text-center flex flex-col items-center gap-2;
+}
+.empty-state-icon  { @apply text-2xl text-slate-800; }
+.empty-state-label { @apply text-sm text-slate-600 italic; }
+
+/* ─── HUD left-border accent ─────────────────────────────────────────────────── */
+.hud-border-left {
+  border-left: 2px solid rgba(34, 211, 238, 0.5);
+}
+
+/* ─── Sidebar nav group label ────────────────────────────────────────────────── */
+.nav-group-label {
+  @apply text-[9px] font-mono text-slate-700 uppercase tracking-[0.22em] px-3 pt-4 pb-1 select-none;
+}
+
+/* ─── Operator data cell (mission-control stat display) ──────────────────────── */
+.data-cell {
+  @apply border border-slate-800/50 rounded-lg px-3 py-2.5;
+}
+.data-cell-label { @apply text-[10px] font-mono font-semibold uppercase mb-1; }
+.data-cell-value { @apply text-xl font-bold text-slate-200 leading-none; }
+.data-cell-sub   { @apply text-[10px] text-slate-600 mt-0.5; }
+
+/* ─── Reality check block ────────────────────────────────────────────────────── */
+.reality-check {
+  @apply border border-cyan-900/40 bg-cyan-950/10 rounded-xl px-5 py-4;
+}
+
+/* ─── Timeline entry ─────────────────────────────────────────────────────────── */
+.timeline-dot {
+  @apply w-2 h-2 rounded-full bg-slate-700 border border-slate-600 flex-shrink-0 mt-1.5;
+}
+.timeline-dot-active {
+  @apply w-2 h-2 rounded-full bg-cyan-400 border border-cyan-300 flex-shrink-0 mt-1.5;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════
+   PHASE 3.12 — BRAIN CONSOLE UI PRIMITIVES
+   Additive reusable patterns. These give each dashboard zone a distinct
+   "command-console module" identity without touching existing component logic.
+   ════════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Console section header ──────────────────────────────────────────────────────
+   A labeled zone header with a left accent bar. Use to separate Command /
+   Objectives / Operations / Brain zones so the dashboard reads as modules. */
+.console-header {
+  @apply flex items-center gap-2.5 mb-3;
+}
+.console-header-bar {
+  @apply w-[3px] h-3.5 rounded-full flex-shrink-0;
+  background: linear-gradient(180deg, rgba(34,211,238,0.9), rgba(34,211,238,0.25));
+  box-shadow: 0 0 8px rgba(34,211,238,0.35);
+}
+.console-header-label {
+  @apply text-[11px] font-mono text-cyan-400/90 uppercase tracking-[0.22em] font-medium;
+}
+.console-header-sub {
+  @apply text-[10px] font-mono text-slate-600 tracking-wider;
+}
+/* dim variant — non-cyan zones (operations / archive) read as secondary */
+.console-header-bar.is-dim {
+  background: linear-gradient(180deg, rgba(100,116,139,0.7), rgba(100,116,139,0.15));
+  box-shadow: none;
+}
+.console-header-label.is-dim {
+  @apply text-slate-500;
+}
+
+/* ─── Status pill ─────────────────────────────────────────────────────────────────
+   Compact inline state indicator with a leading dot. Touch-friendly height. */
+.status-pill {
+  @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono
+    tracking-wider border;
+}
+.status-pill-good  { @apply status-pill text-green-400  border-green-500/25  bg-green-500/[0.06]; }
+.status-pill-warn  { @apply status-pill text-yellow-400 border-yellow-500/25 bg-yellow-500/[0.06]; }
+.status-pill-alert { @apply status-pill text-red-400    border-red-500/30    bg-red-500/[0.07]; }
+.status-pill-info  { @apply status-pill text-cyan-300   border-cyan-600/30   bg-cyan-500/[0.06]; }
+.status-pill-idle  { @apply status-pill text-slate-500  border-slate-700/40  bg-slate-800/30; }
+
+/* ─── Integrity headline (Brain Health) ──────────────────────────────────────────
+   Big-read system-trust line. Colour conveys overall context integrity. */
+.integrity-line {
+  @apply text-sm font-semibold tracking-tight;
+}
+.integrity-good  { @apply text-green-400; }
+.integrity-warn  { @apply text-yellow-400; }
+.integrity-alert { @apply text-red-400; }
+
+/* ─── Console module card ─────────────────────────────────────────────────────────
+   A raised panel with subtle system glow — for Brain / trust modules that should
+   feel more "instrument" than a plain card. */
+.console-module {
+  @apply bg-[#0c1322] border border-cyan-900/30 rounded-xl;
+  box-shadow: 0 0 0 1px rgba(6,182,212,0.04), 0 2px 24px rgba(2,6,12,0.5);
+}
+
+/* ─── Trust dot grid cell (Brain Health systems) ─────────────────────────────────
+   Larger tap target + clearer state read than the old inline pills. */
+.trust-cell {
+  @apply flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border
+    border-slate-800/60 bg-slate-900/40 transition-colors min-h-[34px]
+    hover:border-cyan-800/50;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════
+   NEURAL BRAIN STYLES (Phase 3.12B lab → 3.12D production)
+   Prefixed .myth-* (historic). Shared by the production Brain Room (/brain)
+   and the Mythos Design Lab prototypes. Used nowhere else.
+   CSS-only motion, kept subtle and performant.
+   ════════════════════════════════════════════════════════════════════════════════ */
+
+/* Glassy dark panel base */
+.myth-glass {
+  background: linear-gradient(160deg, rgba(13,19,32,0.92), rgba(7,11,18,0.92));
+  border: 1px solid rgba(34,211,238,0.14);
+  backdrop-filter: blur(6px);
+  border-radius: 1rem;
+}
+.myth-glass-soft {
+  background: rgba(10,15,26,0.7);
+  border: 1px solid rgba(51,65,85,0.4);
+  border-radius: 0.75rem;
+}
+
+/* Glow accents */
+.myth-glow-cyan  { box-shadow: 0 0 0 1px rgba(34,211,238,0.08), 0 0 28px rgba(34,211,238,0.10), inset 0 0 28px rgba(34,211,238,0.04); }
+.myth-glow-amber { box-shadow: 0 0 0 1px rgba(234,179,8,0.10), 0 0 24px rgba(234,179,8,0.10); }
+.myth-glow-red   { box-shadow: 0 0 0 1px rgba(239,68,68,0.12), 0 0 24px rgba(239,68,68,0.12); }
+.myth-glow-green { box-shadow: 0 0 0 1px rgba(74,222,128,0.10), 0 0 22px rgba(74,222,128,0.08); }
+
+/* Subtle technical grid background */
+.myth-grid-bg {
+  background-image:
+    linear-gradient(rgba(34,211,238,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,238,0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Corner-bracket framing (tactical HUD) */
+.myth-corner { position: relative; }
+.myth-corner::before,
+.myth-corner::after {
+  content: '';
+  position: absolute;
+  width: 12px; height: 12px;
+  border-color: rgba(34,211,238,0.5);
+  pointer-events: none;
+}
+.myth-corner::before { top: 6px;  left: 6px;  border-top: 1.5px solid;  border-left: 1.5px solid; }
+.myth-corner::after  { bottom: 6px; right: 6px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+/* Motion — all reduced-motion safe */
+@keyframes myth-pulse-soft { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes myth-spin-slow  { to { transform: rotate(360deg); } }
+@keyframes myth-scan       { 0% { transform: translateY(-100%); } 100% { transform: translateY(900%); } }
+
+.myth-pulse  { animation: myth-pulse-soft 2.8s ease-in-out infinite; }
+.myth-ring   { animation: myth-spin-slow 24s linear infinite; }
+.myth-ring-r { animation: myth-spin-slow 16s linear infinite reverse; }
+
+/* Scanning line for the neural core */
+.myth-scanline {
+  position: absolute; left: 0; right: 0; height: 30%;
+  background: linear-gradient(180deg, transparent, rgba(34,211,238,0.10), transparent);
+  animation: myth-scan 4.5s linear infinite;
+}
+
+/* Connector line (neural core nodes → center) */
+.myth-connector {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(34,211,238,0.45), rgba(34,211,238,0.02));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Memory-bank cell (cyber brain) */
+.myth-bank {
+  @apply rounded-lg border px-2.5 py-2 transition-colors;
+  border-color: rgba(51,65,85,0.5);
+  background: rgba(10,16,28,0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .myth-pulse, .myth-ring, .myth-ring-r, .myth-scanline { animation: none; }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────────
+   NEURAL BRAIN MAP (Variant 4) — isolated .myth-* styles
+   ──────────────────────────────────────────────────────────────────────────────── */
+
+/* Organic brain orb — layered blurred lobes.
+   position:absolute — the orb fills its parent button via an inline inset;
+   relative would collapse it to content height and hide the whole brain. */
+.myth-brain-orb {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(34,211,238,0.3);
+  background:
+    radial-gradient(42% 46% at 36% 32%, rgba(34,211,238,0.32), transparent 72%),
+    radial-gradient(46% 42% at 68% 38%, rgba(168,85,247,0.26), transparent 74%),
+    radial-gradient(52% 56% at 50% 72%, rgba(34,211,238,0.2), transparent 76%),
+    radial-gradient(circle at 50% 50%, rgba(10,18,32,0.96), rgba(5,9,16,0.98));
+  box-shadow: 0 0 70px rgba(34,211,238,0.28), inset 0 0 70px rgba(34,211,238,0.1);
+}
+.myth-brain-lobe {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(10px);
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+
+/* Synapse dots scattered on the orb */
+.myth-synapse {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 9999px;
+  background: rgba(34,211,238,0.8);
+  box-shadow: 0 0 6px rgba(34,211,238,0.8);
+}
+
+/* Animated synapse line dash (active path) */
+@keyframes myth-dash { to { stroke-dashoffset: -16; } }
+.myth-path-active {
+  stroke-dasharray: 3 5;
+  animation: myth-dash 0.9s linear infinite;
+}
+
+/* Energy pulse travelling a path */
+@keyframes myth-travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+/* Node on the map */
+.myth-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  background: radial-gradient(circle at 38% 32%, rgba(15,22,38,0.95), rgba(5,9,16,0.98));
+}
+.myth-node:hover { transform: translate(-50%, -50%) scale(1.08); }
+.myth-node:focus-visible { outline: 2px solid rgba(34,211,238,0.6); outline-offset: 2px; }
+
+/* Bottom sheet (phone node detail) */
+@keyframes myth-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.myth-sheet { animation: myth-sheet-up 0.24s cubic-bezier(0.16,1,0.3,1); }
+
+/* Side panel (desktop node detail) */
+@keyframes myth-slide-in { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.myth-slide-in { animation: myth-slide-in 0.22s ease-out; }
+
+/* Carousel scroll-snap (phone node rail) */
+.myth-rail {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.myth-rail::-webkit-scrollbar { display: none; }
+.myth-rail > * { scroll-snap-align: center; flex: 0 0 auto; }
+
+/* ── Variant 4 polish pass (Phase 3.12C refinement) ── */
+
+/* Organic morphing silhouette — makes the orb read as living tissue, not a HUD circle */
+@keyframes myth-blob {
+  0%, 100% { border-radius: 53% 47% 56% 44% / 46% 56% 44% 54%; }
+  33%      { border-radius: 46% 54% 44% 56% / 54% 44% 56% 46%; }
+  66%      { border-radius: 56% 44% 53% 47% / 44% 53% 47% 56%; }
+}
+.myth-brain-blob {
+  border-radius: 53% 47% 56% 44% / 46% 56% 44% 54%;
+  overflow: hidden;
+  animation: myth-blob 16s ease-in-out infinite;
+}
+
+/* Stronger "tap to enter" affordance on the core orb */
+@keyframes myth-enter-glow {
+  0%, 100% { opacity: 0.7; box-shadow: 0 0 0 0 rgba(34,211,238,0); }
+  50%      { opacity: 1;   box-shadow: 0 0 14px 2px rgba(34,211,238,0.3); }
+}
+.myth-enter-chip { animation: myth-enter-glow 2.4s ease-in-out infinite; }
+
+/* Organic map background — soft tissue glows instead of the sterile grid */
+.myth-neural-bg {
+  background-image:
+    radial-gradient(55% 45% at 50% 44%, rgba(34,211,238,0.06), transparent 70%),
+    radial-gradient(30% 38% at 13% 52%, rgba(34,211,238,0.045), transparent 75%),
+    radial-gradient(30% 38% at 88% 52%, rgba(74,222,128,0.035), transparent 75%),
+    radial-gradient(42% 22% at 50% 13%, rgba(168,85,247,0.05), transparent 75%),
+    radial-gradient(30% 16% at 48% 90%, rgba(100,116,139,0.06), transparent 75%);
+}
+
+/* Readable node label chip — dark backing so map lines never bleed through text */
+.myth-node-chip {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(6,10,18,0.92);
+  border: 1px solid rgba(51,65,85,0.55);
+  border-radius: 0.375rem;
+  padding: 0.15rem 0.45rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.55);
+}
+
+/* Map-region layer label — small horizontal corner tag in a reserved corner
+   zone, backplate keeps it readable over graph lines. Color from LAYER_META. */
+.myth-layer-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  background: rgba(5,9,16,0.85);
+  border: 1px solid rgba(51,65,85,0.45);
+  border-radius: 9999px;
+  padding: 0.25rem 0.7rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+
+/* Rotating dashed halo for the Commander-priority node */
+@keyframes myth-halo-spin { to { transform: rotate(360deg); } }
+.myth-halo {
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(34,211,238,0.55);
+  animation: myth-halo-spin 11s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .myth-path-active, .myth-sheet, .myth-slide-in,
+  .myth-brain-blob, .myth-enter-chip, .myth-halo { animation: none; }
+}

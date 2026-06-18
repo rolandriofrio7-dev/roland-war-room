@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+web/node_modules/
+
+# next.js build output
+.next/
+web/.next/
+out/
+web/out/
+build/
+
+# environment variables — NEVER commit real keys
+.env
+.env.local
+.env*.local
+web/.env
+web/.env.local
+web/.env*.local
+# keep the template
+!.env.local.example
+!web/.env.local.example
+
+# backups & generated caches
+*.backup
+*.tsbuildinfo
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# os / editor junk
+.DS_Store
+Thumbs.db
